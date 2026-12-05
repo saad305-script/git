@@ -1,0 +1,8 @@
+name = "motion-graphics-studio-mcp"
+main = "mcp/remote-worker.ts"
+compatibility_date = "2026-12-05"
+
+[vars]
+GITHUB_OWNER = "saad305-script"
+GITHUB_REPO = "git"
+GITHUB_BRANCH = "main"
