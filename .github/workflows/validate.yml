@@ -21,10 +21,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Install dependencies
         run: npm install
 
       - name: Build project
         run: npm run build
+
+      - name: Save build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-graphics-studio-build
+          path: dist/
+          if-no-files-found: error
