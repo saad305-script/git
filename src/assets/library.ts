@@ -1,4 +1,10 @@
-import {icons as tabler} from '@iconify-json/tabler';
+import {icons as tablerRaw} from '@iconify-json/tabler';
+
+// Keep the 6k-icon collection behind a compact runtime shape. This prevents
+// TypeScript from expanding the generated literal type for every SVG path.
+const tabler = tablerRaw as unknown as {
+  icons: Record<string, {width?: number; height?: number; body: string}>;
+};
 
 export type ReadyIcon = {
   id: string;
@@ -77,7 +83,7 @@ export function searchReadyIcons(query: string, limit = 20): ReadyIcon[] {
 }
 
 export function getReadyIcon(id: string): ReadyIcon | undefined {
-  const icon = tabler.icons[id as keyof typeof tabler.icons];
+  const icon = tabler.icons[id];
   if (!icon || !/^[a-z0-9-]+$/.test(id)) return undefined;
   return {
     id,
