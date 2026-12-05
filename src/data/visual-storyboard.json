@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "concept": "Your idea will appear here",
+  "language": "en",
+  "createdAt": "",
+  "sourcePolicy": "Use locally stored Tabler SVG icons and individually license-checked Wikimedia Commons assets.",
+  "scenes": [
+    {"id":"hook","kicker":"THE BIG IDEA","title":"Your idea starts here","description":"A visual story is ready to be planned from your concept and narration.","visualUrl":"","visualKind":"fallback"},
+    {"id":"concept","kicker":"THE CONCEPT","title":"Make the idea visible","description":"Use clear visual metaphors, concise titles and deliberate motion.","visualUrl":"","visualKind":"fallback"},
+    {"id":"mechanism","kicker":"HOW IT WORKS","title":"Show the moving parts","description":"Build the explanation from connected visual elements.","visualUrl":"","visualKind":"fallback"},
+    {"id":"takeaway","kicker":"THE TAKEAWAY","title":"Leave one clear message","description":"End with a memorable visual summary.","visualUrl":"","visualKind":"fallback"}
+  ]
+}
