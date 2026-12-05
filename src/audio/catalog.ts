@@ -29,7 +29,7 @@ export const SFX_CATALOG: SfxCue[] = [
 ];
 
 export function findSfx(query: string): SfxCue[] {
-  const terms = query.toLowerCase().split(/[\\s,،]+/).filter(Boolean);
+  const terms = query.toLowerCase().split(/[\s,،]+/).filter(Boolean);
   return SFX_CATALOG
     .map((cue) => ({
       cue,
