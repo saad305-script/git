@@ -26,7 +26,7 @@ npm start
 
 حزمة FFmpeg الرسمية مضافة إلى المشروع، ولا تحتاج إلى مفتاح API لتشغيل المحرر أو التصدير.
 
-## الموجود حالياً
+## مكتبة المؤثرات الصوتية\n\n- حزمة أولية من 8 أصوات WAV أصلية: Click وTick وTap وPop وWhoosh وSwipe وNotification وKeyboard.\n- فهرس وتصنيفات وكلمات مفتاحية لاختيار الصوت حسب الحركة.\n- أدوات MCP: `list_sfx` و`search_sfx` و`write_sfx_timeline`.\n- أمر مزج صوتي: `npm run mix:sfx -- --input video.mp4 --timeline sfx-timeline.json --output final.mp4` (يتطلب FFmpeg مثبتاً).\n- رفع الحزمة إلى Cloudinary: اضبط `CLOUDINARY_CLOUD_NAME` و`CLOUDINARY_UNSIGNED_UPLOAD_PRESET` ثم شغّل `npm run sfx:cloudinary`. لا تضع API Secret في المستودع.\n\n## الموجود حالياً
 
 - محرر Motion Canvas ومعاينة مباشرة.
 - تكامل مصدّر FFmpeg الرسمي.
