@@ -87,3 +87,46 @@ npm start
 للتوثيق الرسمي:
 - https://motioncanvas.io/docs/quickstart/
 - https://motioncanvas.io/docs/rendering/video/
+
+
+## ربط Claude المجاني عبر MCP سحابي
+
+أُضيف خادم MCP بعيد يعمل على Cloudflare Workers باستخدام Streamable HTTP، وهو المسار الذي يستطيع Claude Web الوصول إليه. لا يحتاج هذا الربط إلى Anthropic API Key أو اشتراك Claude مدفوع. خطة Claude Free تسمح بموصل مخصص واحد.
+
+### النشر المجاني لأول مرة
+
+1. أنشئ حساب Cloudflare واختر Workers Free.
+2. من Workers & Pages اختر Create application ثم GitHub، واربط المستودع `saad305-script/git`.
+3. اجعل مجلد المشروع هو الجذر، وأمر النشر `npm run mcp:deploy`. ملف `wrangler.toml` يحدد ملف الخادم تلقائياً.
+4. بعد إنشاء Worker، افتح Settings ثم Variables and Secrets، وأضف السرّين التاليين:
+   - `MCP_ACCESS_TOKEN`: رمز عشوائي قوي خاص باتصال Claude.
+   - `GITHUB_TOKEN`: Fine-grained Personal Access Token من GitHub، مقيّد بهذا المستودع وحده، وصلاحية Contents: Read and write فقط.
+5. أعد النشر بعد إضافة الأسرار، ثم اختبر رابط `https://اسم-العامل.اسم-حسابك.workers.dev/health`. يجب أن يرجع `ok: true`.
+6. رابط MCP هو نفس العنوان مع المسار `/mcp`.
+
+لا ترسل أي رمز أو Token في المحادثة، ولا تضع الأسرار داخل ملفات المستودع. إذا لم يكن لديك Cloudflare بعد، يلزمك أنت تسجيل الدخول والموافقة على ربط GitHub؛ لا يمكن تنفيذ موافقات الحساب نيابة عنك.
+
+### إضافة الخادم إلى Claude Free
+
+1. في Claude افتح Settings ثم Connectors.
+2. اختر Add custom connector ثم Custom / Web.
+3. الاسم: `Motion Graphics Studio`.
+4. عنوان الخادم: رابط Worker متبوعاً بـ `/mcp`.
+5. اختر مصادقة API Key / Bearer، واجعل ترويسة الطلب `Authorization` وقيمتها `Bearer YOUR_MCP_ACCESS_TOKEN` باستخدام نفس قيمة السر التي وضعتها في Cloudflare.
+6. احفظ الاتصال وفعّله في المحادثة.
+
+### الأدوات البعيدة المتاحة
+
+- قراءة وكتابة مشاهد Motion Canvas وحفظ التعديلات مباشرة في GitHub.
+- البحث في مكتبة Tabler الجاهزة (أكثر من 6,000 SVG) وحفظ الأيقونات المختارة في المستودع.
+- البحث في Wikimedia Commons عن صور جاهزة مع قبول التراخيص المسموح بها فقط.
+- إنشاء مخطط من أربع لقطات من الفكرة ونص التعليق الصوتي، وحفظ المخطط والأيقونات المختارة في GitHub.
+- قراءة مؤثرات الصوت وحفظ جدول توقيتها.
+
+ملاحظة الأصول: صور Commons في هذا المسار تُسجّل كرابط مرجعي خارجي مع المؤلف والترخيص والمصدر؛ لا تُنسخ بايتات الصورة إلى GitHub بواسطة Worker. أما أيقونات SVG فتُحفظ داخل المستودع.
+
+### حدود المجاني
+
+- Cloudflare Workers Free: حتى 100,000 طلب يومياً، و10 ms CPU لكل استدعاء.
+- Claude Free: موصل MCP مخصص واحد، وتظل حدود استخدام Claude المعتادة سارية.
+- لا توجد تكلفة Anthropic API في هذا التصميم. قد تتغير حصص الخدمات المجانية وشروطها؛ لا تفعّل أي خطة مدفوعة إذا ظهرت مطالبة بالترقية.
