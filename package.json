@@ -7,16 +7,20 @@
     "start": "vite --host 0.0.0.0",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "mcp": "tsx mcp/server.ts"
   },
   "dependencies": {
     "@motion-canvas/2d": "3.17.2",
     "@motion-canvas/core": "3.17.2",
     "@motion-canvas/ffmpeg": "3.17.2",
-    "@motion-canvas/vite-plugin": "3.17.2"
+    "@motion-canvas/vite-plugin": "3.17.2",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^5.4.11"
   }
