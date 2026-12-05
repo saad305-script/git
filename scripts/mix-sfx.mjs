@@ -28,10 +28,18 @@ const args = ['-y', '-i', input];
 const resolved = [];
 for (const event of events) {
   if (typeof event.atSeconds !== 'number' || event.atSeconds < 0) throw new Error('Each event needs a non-negative atSeconds value.');
-  if (typeof event.file !== 'string') throw new Error('Each event needs a local file path in file.');
-  const file = isAbsolute(event.file) ? event.file : resolve(event.file);
-  if (!existsSync(file)) throw new Error(`Sound file not found: ${event.file}`);
-  args.push('-i', file);
+  if (typeof event.url === 'string') {
+    const remote = new URL(event.url);
+    if (remote.protocol !== 'https:' || remote.hostname !== 'res.cloudinary.com') {
+      throw new Error('Remote sound URLs must be secure Cloudinary delivery URLs.');
+    }
+    args.push('-i', event.url);
+  } else {
+    if (typeof event.file !== 'string') throw new Error('Each event needs a local file path or a Cloudinary URL.');
+    const file = isAbsolute(event.file) ? event.file : resolve(event.file);
+    if (!existsSync(file)) throw new Error(`Sound file not found: ${event.file}`);
+    args.push('-i', file);
+  }
   resolved.push(event);
 }
 const filters = ['[0:a]aresample=48000,volume=1[narration]'];
