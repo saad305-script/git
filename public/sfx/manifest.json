@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "note": "Original generated starter SFX pack. See src/audio/catalog.ts for tags and intended visual actions.",
+  "assets": [
+    {
+      "id": "click",
+      "file": "/sfx/click.wav",
+      "category": "ui-click",
+      "tags": [
+        "button",
+        "press",
+        "mouse",
+        "follow",
+        "subscribe"
+      ]
+    },
+    {
+      "id": "tick",
+      "file": "/sfx/tick.wav",
+      "category": "ui-click",
+      "tags": [
+        "tick",
+        "tap",
+        "confirm",
+        "select"
+      ]
+    },
+    {
+      "id": "tap",
+      "file": "/sfx/tap.wav",
+      "category": "cursor",
+      "tags": [
+        "touch",
+        "cursor",
+        "pointer"
+      ]
+    },
+    {
+      "id": "pop",
+      "file": "/sfx/pop.wav",
+      "category": "reveal",
+      "tags": [
+        "appear",
+        "show",
+        "reveal",
+        "element"
+      ]
+    },
+    {
+      "id": "whoosh",
+      "file": "/sfx/whoosh.wav",
+      "category": "transition",
+      "tags": [
+        "transition",
+        "move",
+        "fast"
+      ]
+    },
+    {
+      "id": "swipe",
+      "file": "/sfx/swipe.wav",
+      "category": "transition",
+      "tags": [
+        "swipe",
+        "slide",
+        "drag"
+      ]
+    },
+    {
+      "id": "notification",
+      "file": "/sfx/notification.wav",
+      "category": "notification",
+      "tags": [
+        "alert",
+        "message",
+        "notify"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "file": "/sfx/keyboard.wav",
+      "category": "typing",
+      "tags": [
+        "type",
+        "typing",
+        "text",
+        "write"
+      ]
+    }
+  ]
+}
