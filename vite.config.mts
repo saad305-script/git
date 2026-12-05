@@ -1,6 +1,11 @@
 import {defineConfig} from 'vite';
-import motionCanvas from '@motion-canvas/vite-plugin';
-import ffmpeg from '@motion-canvas/ffmpeg';
+import motionCanvasImport from '@motion-canvas/vite-plugin';
+import ffmpegImport from '@motion-canvas/ffmpeg';
+
+// These packages publish CommonJS entry points. Unwrap the default export
+// when Vite loads them from this ESM configuration file.
+const motionCanvas = ((motionCanvasImport as any).default ?? motionCanvasImport) as typeof motionCanvasImport;
+const ffmpeg = ((ffmpegImport as any).default ?? ffmpegImport) as typeof ffmpegImport;
 
 export default defineConfig({
   plugins: [motionCanvas(), ffmpeg()],
