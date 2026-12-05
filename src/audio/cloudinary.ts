@@ -47,3 +47,16 @@ export async function uploadSfxToCloudinary(
   }
   return payload as CloudinaryAudioAsset;
 }
+
+/** Prefer the uploaded Cloudinary asset when the generated manifest exists; otherwise use the bundled WAV. */
+export async function resolveSfxUrl(cueId: string, fallbackUrl: string): Promise<string> {
+  try {
+    const response = await fetch('/sfx/cloudinary-manifest.json', {cache: 'no-store'});
+    if (!response.ok) return fallbackUrl;
+    const manifest = await response.json();
+    const asset = manifest.assets?.find((item: {id?: string; secure_url?: string}) => item.id === cueId);
+    return typeof asset?.secure_url === 'string' ? asset.secure_url : fallbackUrl;
+  } catch {
+    return fallbackUrl;
+  }
+}
