@@ -30,7 +30,7 @@ export default makeScene2D(function* (view) {
       <Txt ref={headline} y={-150} width={1220} fontFamily={'Arial'} fontSize={68} fontWeight={800} fill={'#f4f7ff'} textAlign={'center'} opacity={0}/>
       <Line ref={accent} points={[[-400, -45], [400, -45]]} stroke={'#7787ff'} lineWidth={7} lineCap={'round'} end={0}/>
       <Txt ref={description} y={65} width={1120} fontFamily={'Arial'} fontSize={34} fill={'#b5c3d9'} textAlign={'center'} opacity={0}/>
-      <Img ref={visual} src={''} width={190} height={190} y={250} opacity={0}/>
+      <Img ref={visual} src={'/assets/placeholder.svg'} width={190} height={190} y={250} opacity={0}/>
       <Circle ref={fallback} y={250} size={150} stroke={'#6ce5d4'} lineWidth={5} fill={'#162d42'} opacity={0}/>
       <Txt ref={page} y={345} fontFamily={'Arial'} fontSize={20} fill={'#7e91ad'} opacity={0}/>
     </>,
@@ -45,7 +45,7 @@ export default makeScene2D(function* (view) {
     kicker().text(item.kicker);
     description().text(item.description);
     page().text(`${String(index + 1).padStart(2, '0')}  /  ${String(scenes.length).padStart(2, '0')}`);
-    visual().src(item.visualUrl || '');
+    visual().src(item.visualUrl || '/assets/placeholder.svg');
     visual().opacity(item.visualUrl ? 0 : 0);
     fallback().opacity(item.visualUrl ? 0 : 1);
 
