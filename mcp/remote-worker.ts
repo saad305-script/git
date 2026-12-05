@@ -103,8 +103,16 @@ function safeSceneName(name: string): string {
 
 function createServer(env: Env): McpServer {
   const server = new McpServer({name: 'motion-graphics-studio', version: '0.3.0'});
+  // Keep the SDK's deeply generic tool overloads out of the Worker's type graph.
+  // Runtime validation still comes from the Zod schemas passed below.
+  const tool = server.tool.bind(server) as (
+    name: string,
+    description: string,
+    schema: Record<string, unknown>,
+    handler: (args: any) => Promise<any> | any,
+  ) => void;
 
-  server.tool('studio_status', 'Check the connected Motion Graphics Studio repository and available cloud capabilities.', {}, async () => ({
+  tool('studio_status', 'Check the connected Motion Graphics Studio repository and available cloud capabilities.', {}, async () => ({
     content: [{type: 'text', text: JSON.stringify({
       repository: 'https://github.com/' + repoConfig(env).owner + '/' + repoConfig(env).repo,
       branch: repoConfig(env).branch,
@@ -115,7 +123,7 @@ function createServer(env: Env): McpServer {
     }, null, 2)}],
   }));
 
-  server.tool('list_scenes', 'List Motion Canvas scene files in the connected GitHub repository.', {}, async () => {
+  tool('list_scenes', 'List Motion Canvas scene files in the connected GitHub repository.', {}, async () => {
     const cfg = repoConfig(env);
     const response = await fetch('https://api.github.com/repos/' + cfg.owner + '/' + cfg.repo + '/contents/src/scenes?ref=' + encodeURIComponent(cfg.branch), {
       headers: {Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
@@ -125,14 +133,14 @@ function createServer(env: Env): McpServer {
     return {content: [{type: 'text', text: items.filter((item) => item.type === 'file' && /\.tsx?$/.test(item.name)).map((item) => item.name).sort().join('\n') || 'No scenes found.'}]};
   });
 
-  server.tool('read_scene', 'Read a scene source file from src/scenes in the connected repository.', {name: z.string()}, async ({name}) => {
+  tool('read_scene', 'Read a scene source file from src/scenes in the connected repository.', {name: z.string()}, async ({name}) => {
     const path = safeSceneName(name);
     const content = await readRepoText(env, path);
     if (content === null) throw new Error('Scene not found: ' + name);
     return {content: [{type: 'text', text: content}]};
   });
 
-  server.tool('write_scene', 'Create or replace a Motion Canvas scene in src/scenes and commit it to the connected GitHub repository.', {
+  tool('write_scene', 'Create or replace a Motion Canvas scene in src/scenes and commit it to the connected GitHub repository.', {
     name: z.string(), content: z.string().max(100000),
   }, async ({name, content}) => {
     const path = safeSceneName(name);
@@ -140,18 +148,18 @@ function createServer(env: Env): McpServer {
     return {content: [{type: 'text', text: 'Saved ' + path + ' to GitHub.\nCommit: ' + commitUrl}]};
   });
 
-  server.tool('visual_library_stats', 'Report the number, format, and license of the ready-made SVG icon library.', {}, async () => ({
+  tool('visual_library_stats', 'Report the number, format, and license of the ready-made SVG icon library.', {}, async () => ({
     content: [{type: 'text', text: JSON.stringify(getVisualLibraryStats(), null, 2)}],
   }));
 
-  server.tool('search_visual_icons', 'Search more than six thousand ready-made MIT-licensed Tabler SVG icons using Arabic or English terms.', {
+  tool('search_visual_icons', 'Search more than six thousand ready-made MIT-licensed Tabler SVG icons using Arabic or English terms.', {
     query: z.string().min(1), limit: z.number().int().min(1).max(30).default(16),
   }, async ({query, limit}) => {
     const matches = searchReadyIcons(query, limit).map(({id, title, collection, license, tags}) => ({id, title, collection, license, tags}));
     return {content: [{type: 'text', text: JSON.stringify({query, matches}, null, 2)}]};
   });
 
-  server.tool('save_visual_icon', 'Save a ready-made Tabler SVG icon into public/assets/icons/tabler in the GitHub repository.', {
+  tool('save_visual_icon', 'Save a ready-made Tabler SVG icon into public/assets/icons/tabler in the GitHub repository.', {
     id: z.string().regex(/^[a-z0-9-]+$/),
   }, async ({id}) => {
     const asset = getReadyIcon(id);
@@ -161,14 +169,14 @@ function createServer(env: Env): McpServer {
     return {content: [{type: 'text', text: JSON.stringify({id, path, license: 'MIT', attribution: 'Tabler Icons — https://github.com/tabler/tabler-icons', commitUrl}, null, 2)}]};
   });
 
-  server.tool('search_commons_images', 'Search ready-made Wikimedia Commons photos and illustrations. Only Public Domain, CC0, CC BY, and CC BY-SA results are returned.', {
+  tool('search_commons_images', 'Search ready-made Wikimedia Commons photos and illustrations. Only Public Domain, CC0, CC BY, and CC BY-SA results are returned.', {
     query: z.string().min(1), limit: z.number().int().min(1).max(12).default(8),
   }, async ({query, limit}) => {
     const images = await searchCommonsImages(query, limit);
     return {content: [{type: 'text', text: JSON.stringify({query, images}, null, 2)}]};
   });
 
-  server.tool('plan_visual_storyboard', 'Create a four-scene motion-graphics storyboard from a concept and optional narration transcript, select ready-made icons and a license-checked Commons image, then commit the storyboard and selected icons to GitHub.', {
+  tool('plan_visual_storyboard', 'Create a four-scene motion-graphics storyboard from a concept and optional narration transcript, select ready-made icons and a license-checked Commons image, then commit the storyboard and selected icons to GitHub.', {
     concept: z.string().min(2).max(1200),
     narrationText: z.string().max(12000).optional(),
     searchPhotos: z.boolean().default(true),
@@ -228,13 +236,13 @@ function createServer(env: Env): McpServer {
     }, null, 2)}]};
   });
 
-  server.tool('list_sfx', 'List sound effects available in the studio sound library.', {}, async () => {
+  tool('list_sfx', 'List sound effects available in the studio sound library.', {}, async () => {
     const textValue = await readRepoText(env, 'public/sfx/manifest.json');
     if (!textValue) throw new Error('Sound-effects manifest was not found.');
     return {content: [{type: 'text', text: textValue}]};
   });
 
-  server.tool('write_sfx_timeline', 'Validate and save sound-effect cues to sfx-timeline.json in GitHub.', {
+  tool('write_sfx_timeline', 'Validate and save sound-effect cues to sfx-timeline.json in GitHub.', {
     events: z.array(z.object({
       cueId: z.string(), file: z.string().optional(), url: z.string().url().optional(),
       atSeconds: z.number().min(0), volume: z.number().min(0).max(1).default(0.5),
