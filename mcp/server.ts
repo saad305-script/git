@@ -6,6 +6,7 @@ import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
 import {getReadyIcon, getVisualLibraryStats, searchReadyIcons} from '../src/assets/library';
 import {isCommerciallyUsableCommonsLicense, searchCommonsImages} from '../src/assets/commons';
+import {planVisualStoryboard} from '../src/assets/planner';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scenesDir = path.join(root, 'src', 'scenes');
@@ -255,6 +256,32 @@ server.tool(
     await mkdir(path.dirname(visualManifestPath), {recursive: true});
     await writeFile(visualManifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
     return {content: [{type: 'text', text: JSON.stringify(record, null, 2)}]};
+  },
+);
+
+
+server.tool(
+  'plan_visual_storyboard',
+  'Turn a video concept and optional narration transcript into a ready-to-animate Motion Canvas storyboard. Automatically selects local ready-made icons, optionally finds and downloads one license-checked Wikimedia Commons photo, and writes src/data/visual-storyboard.json used by the auto-story scene.',
+  {
+    concept: z.string().min(2).max(1200),
+    narrationText: z.string().max(12000).optional(),
+    searchPhotos: z.boolean().default(true),
+  },
+  async ({concept, narrationText, searchPhotos}) => {
+    const storyboard = await planVisualStoryboard({
+      root, concept, narrationText, searchPhotos,
+    });
+    return {content: [{type: 'text', text: JSON.stringify({
+      savedTo: 'src/data/visual-storyboard.json',
+      sceneCount: storyboard.scenes.length,
+      language: storyboard.language,
+      concept: storyboard.concept,
+      scenes: storyboard.scenes.map(({id, kicker, title, visualUrl, visualKind, sourceTitle, sourceUrl, author, license}) => ({
+        id, kicker, title, visualUrl, visualKind, sourceTitle, sourceUrl, author, license,
+      })),
+      nextStep: 'Open the Motion Canvas project and select the Auto Story scene to preview the generated motion graphics.',
+    }, null, 2)}]};
   },
 );
 
