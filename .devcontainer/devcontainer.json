@@ -1,0 +1,17 @@
+{
+  "name": "Motion Graphics Studio",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-20-bullseye",
+  "forwardPorts": [9000],
+  "portsAttributes": {
+    "9000": {
+      "label": "Motion Canvas Editor",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["esbenp.prettier-vscode"]
+    }
+  }
+}
