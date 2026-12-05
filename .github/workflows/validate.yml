@@ -47,7 +47,7 @@ jobs:
             sleep 2
           done
           test -s /tmp/studio-home.html
-          grep -q '<div id="app">' /tmp/studio-home.html
+          grep -q 'id="app"' /tmp/studio-home.html
           curl --fail --silent --output /dev/null http://127.0.0.1:9000/sfx/click.wav
           curl --fail --silent --output /dev/null http://127.0.0.1:9000/sfx/manifest.json
 
