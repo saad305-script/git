@@ -39,6 +39,7 @@ jobs:
 
       - name: Smoke-test studio and sound assets
         run: |
+          set -euxo pipefail
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:9000/ > /tmp/studio-home.html; then
               break
