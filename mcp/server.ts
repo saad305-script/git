@@ -98,7 +98,8 @@ server.tool(
     })).filter((asset: {score: number}) => asset.score > 0)
       .sort((a: {score: number}, b: {score: number}) => b.score - a.score);
     return {content: [{type: 'text', text: JSON.stringify(matches.slice(0, 5), null, 2)}]};
-  },;
+  },
+);
 
 server.tool(
   'write_sfx_timeline',
