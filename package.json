@@ -8,7 +8,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "mcp": "tsx mcp/server.ts"
+    "mcp": "tsx mcp/server.ts",
+    "mix:sfx": "node scripts/mix-sfx.mjs"
   },
   "dependencies": {
     "@motion-canvas/2d": "3.17.2",
