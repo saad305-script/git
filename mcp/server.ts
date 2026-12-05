@@ -4,11 +4,19 @@ import {fileURLToPath} from 'node:url';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
 import {z} from 'zod';
+import {getReadyIcon, getVisualLibraryStats, searchReadyIcons} from '../src/assets/library';
+import {isCommerciallyUsableCommonsLicense, searchCommonsImages} from '../src/assets/commons';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const scenesDir = path.join(root, 'src', 'scenes');
 const sfxDir = path.join(root, 'public', 'sfx');
 const timelinePath = path.join(root, 'sfx-timeline.json');
+
+const visualIconsDir = path.join(root, 'public', 'assets', 'icons', 'tabler');
+const visualPhotosDir = path.join(root, 'public', 'assets', 'photos');
+const visualManifestPath = path.join(root, 'public', 'assets', 'visual-assets.json');
+
+
 
 function safeScenePath(name: string) {
   if (!/^[a-zA-Z0-9_-]+\.tsx?$/.test(name)) {
@@ -145,6 +153,108 @@ server.tool(
     }
     await writeFile(timelinePath, JSON.stringify({events}, null, 2) + '\n', 'utf8');
     return {content: [{type: 'text', text: `Saved ${events.length} timed sound effects to sfx-timeline.json.`}]};
+  },
+);
+
+
+server.tool(
+  'visual_library_stats',
+  'Report the size and license of the ready-to-use offline motion graphics icon library.',
+  {},
+  async () => ({
+    content: [{type: 'text', text: JSON.stringify(getVisualLibraryStats(), null, 2)}],
+  }),
+);
+
+server.tool(
+  'search_visual_icons',
+  'Search thousands of ready-made MIT-licensed SVG icons for motion graphics. Search Arabic or English concepts such as AI, robots, chips, networks, alerts, data, and technology.',
+  {query: z.string().min(1), limit: z.number().int().min(1).max(40).default(16)},
+  async ({query, limit}) => {
+    const matches = searchReadyIcons(query, limit).map(({id, title, collection, license, tags}) => ({
+      id, title, collection, license, tags, saveTool: 'save_visual_icon',
+    }));
+    return {content: [{type: 'text', text: JSON.stringify({query, matches}, null, 2)}]};
+  },
+);
+
+server.tool(
+  'save_visual_icon',
+  'Save a selected Tabler SVG icon into the local visual asset library so Motion Canvas scenes can reuse it.',
+  {id: z.string().regex(/^[a-z0-9-]+$/)},
+  async ({id}) => {
+    const asset = getReadyIcon(id);
+    if (!asset) throw new Error(`Unknown Tabler icon: ${id}`);
+    await mkdir(visualIconsDir, {recursive: true});
+    const filePath = path.join(visualIconsDir, `${id}.svg`);
+    await writeFile(filePath, asset.svg, 'utf8');
+    return {content: [{type: 'text', text: JSON.stringify({
+      id, title: asset.title, path: `public/assets/icons/tabler/${id}.svg`,
+      url: `/assets/icons/tabler/${id}.svg`, license: 'MIT',
+      attribution: 'Tabler Icons — https://github.com/tabler/tabler-icons',
+    }, null, 2)}]};
+  },
+);
+
+server.tool(
+  'search_commons_images',
+  'Search ready-made photographs and illustrations on Wikimedia Commons. Only results with public-domain, CC0, CC BY, or CC BY-SA licenses are returned; non-commercial-only assets are excluded.',
+  {query: z.string().min(1), limit: z.number().int().min(1).max(20).default(10)},
+  async ({query, limit}) => {
+    const images = await searchCommonsImages(query, limit);
+    return {content: [{type: 'text', text: JSON.stringify({query, images}, null, 2)}]};
+  },
+);
+
+server.tool(
+  'download_commons_image',
+  'Download a previously searched Wikimedia Commons image into the local visual library after re-checking its license and image type. Pass the pageId returned by search_commons_images.',
+  {pageId: z.number().int().positive()},
+  async ({pageId}) => {
+    const params = new URLSearchParams({
+      action: 'query', pageids: String(pageId), prop: 'imageinfo',
+      iiprop: 'url|extmetadata', iiurlwidth: '1600',
+      format: 'json', formatversion: '2',
+    });
+    const api = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+    if (!api.ok) throw new Error(`Wikimedia Commons metadata request failed: HTTP ${api.status}`);
+    const payload = await api.json() as {query?: {pages?: Array<{pageid: number; title: string; imageinfo?: Array<{thumburl?: string; url?: string; descriptionurl?: string; extmetadata?: Record<string, {value?: string}>}>}>}};
+    const page = payload.query?.pages?.[0];
+    const info = page?.imageinfo?.[0];
+    if (!page || !info?.url) throw new Error('The selected Commons image is no longer available.');
+    const meta = info.extmetadata ?? {};
+    const clean = (value: unknown) => String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const license = clean(meta.LicenseShortName?.value);
+    if (!isCommerciallyUsableCommonsLicense(license)) {
+      throw new Error(`This asset's license is not approved for the studio: ${license || 'unknown'}.`);
+    }
+    const imageResponse = await fetch(info.thumburl || info.url);
+    if (!imageResponse.ok) throw new Error(`Image download failed: HTTP ${imageResponse.status}`);
+    const mime = (imageResponse.headers.get('content-type') || '').split(';')[0].toLowerCase();
+    const extensions: Record<string, string> = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif'};
+    const extension = extensions[mime];
+    if (!extension) throw new Error(`Unsupported image format: ${mime || 'unknown'}`);
+    const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+    if (bytes.byteLength > 10 * 1024 * 1024) throw new Error('Image exceeds the 10 MB library limit.');
+    await mkdir(visualPhotosDir, {recursive: true});
+    const slug = page.title.replace(/^File:/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'commons-image';
+    const filename = `${page.pageid}-${slug}.${extension}`;
+    await writeFile(path.join(visualPhotosDir, filename), bytes);
+    let manifest: {assets: any[]} = {assets: []};
+    try { manifest = JSON.parse(await readFile(visualManifestPath, 'utf8')); } catch {}
+    const record = {
+      id: String(page.pageid), title: page.title.replace(/^File:/, ''),
+      path: `public/assets/photos/${filename}`, url: `/assets/photos/${filename}`,
+      sourceUrl: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+      author: clean(meta.Artist?.value || meta.Credit?.value || 'Unknown author'),
+      license, licenseUrl: clean(meta.LicenseUrl?.value),
+      attributionRequired: /^CC BY/i.test(license),
+    };
+    manifest.assets = manifest.assets.filter((asset) => asset.id !== record.id);
+    manifest.assets.push(record);
+    await mkdir(path.dirname(visualManifestPath), {recursive: true});
+    await writeFile(visualManifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+    return {content: [{type: 'text', text: JSON.stringify(record, null, 2)}]};
   },
 );
 
