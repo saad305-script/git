@@ -63,8 +63,15 @@ server.tool(
   {},
   async () => {
     const catalog = JSON.parse(await readFile(path.join(sfxDir, 'manifest.json'), 'utf8'));
-    const lines = catalog.assets.map((asset: {id: string; category: string; tags: string[]}) =>
-      `${asset.id} | ${asset.category} | tags: ${asset.tags.join(', ')}`);
+    let cloudAssets: any[] = [];
+    try {
+      const cloud = JSON.parse(await readFile(path.join(sfxDir, 'cloudinary-manifest.json'), 'utf8'));
+      cloudAssets = cloud.assets || [];
+    } catch {}
+    const lines = catalog.assets.map((asset: {id: string; category: string; tags: string[]}) => {
+      const cloudAsset = cloudAssets.find((item) => item.id === asset.id);
+      return `${asset.id} | ${asset.category} | tags: ${asset.tags.join(', ')} | ${cloudAsset?.secure_url || asset.file}`;
+    });
     return {content: [{type: 'text', text: lines.join('\n') || 'No sound effects found.'}]};
   },
 );
@@ -90,9 +97,15 @@ server.tool(
       : /(ظهور|يظهر|إظهار|بطاقة|عنصر)/.test(value) ? arabicHints.reveal
       : /(إشعار|اشعار|تنبيه|رسالة)/.test(value) ? arabicHints.notification
       : /(كتابة|يكتب|نص|لوحة مفاتيح)/.test(value) ? arabicHints.typing : [];
+    let cloudAssets: any[] = [];
+    try {
+      const cloud = JSON.parse(await readFile(path.join(sfxDir, 'cloudinary-manifest.json'), 'utf8'));
+      cloudAssets = cloud.assets || [];
+    } catch {}
     const words = value.split(/[\\s,،]+/).filter(Boolean);
     const matches = catalog.assets.map((asset: {id: string; file: string; category: string; tags: string[]}) => ({
       ...asset,
+      url: cloudAssets.find((item) => item.id === asset.id)?.secure_url,
       score: (inferred.includes(asset.id) ? 10 : 0) + words.reduce((score: number, word: string) =>
         score + (asset.tags.some((tag: string) => tag.includes(word) || word.includes(tag)) ? 2 : 0), 0),
     })).filter((asset: {score: number}) => asset.score > 0)
@@ -106,7 +119,8 @@ server.tool(
   'Save timed sound-effect cues for the final video mix. Use seconds from the beginning of the rendered video.',
   {events: z.array(z.object({
     cueId: z.string(),
-    file: z.string(),
+    file: z.string().optional(),
+    url: z.string().url().optional(),
     atSeconds: z.number().min(0),
     volume: z.number().min(0).max(1).default(0.5),
     enabled: z.boolean().default(true),
@@ -116,9 +130,18 @@ server.tool(
     const known = new Set(catalog.assets.map((asset: {id: string}) => asset.id));
     for (const event of events) {
       if (!known.has(event.cueId)) throw new Error(`Unknown sound effect cue: ${event.cueId}`);
-      if (!event.file.startsWith('public/sfx/')) throw new Error('Sound files must stay inside public/sfx/.');
-      const resolved = path.resolve(root, event.file);
-      if (!resolved.startsWith(sfxDir + path.sep)) throw new Error('Invalid sound file path.');
+      if (!event.file && !event.url) throw new Error('Each event needs a local file or a Cloudinary URL.');
+      if (event.file) {
+        if (!event.file.startsWith('public/sfx/')) throw new Error('Sound files must stay inside public/sfx/.');
+        const resolved = path.resolve(root, event.file);
+        if (!resolved.startsWith(sfxDir + path.sep)) throw new Error('Invalid sound file path.');
+      }
+      if (event.url) {
+        const remote = new URL(event.url);
+        if (remote.protocol !== 'https:' || remote.hostname !== 'res.cloudinary.com') {
+          throw new Error('Remote sound URLs must be secure Cloudinary delivery URLs.');
+        }
+      }
     }
     await writeFile(timelinePath, JSON.stringify({events}, null, 2) + '\n', 'utf8');
     return {content: [{type: 'text', text: `Saved ${events.length} timed sound effects to sfx-timeline.json.`}]};
