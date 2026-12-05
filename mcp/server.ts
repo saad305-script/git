@@ -75,16 +75,30 @@ server.tool(
   {action: z.string()},
   async ({action}) => {
     const catalog = JSON.parse(await readFile(path.join(sfxDir, 'manifest.json'), 'utf8'));
-    const words = action.toLowerCase().split(/[\s,،]+/).filter(Boolean);
+    const value = action.toLowerCase();
+    const arabicHints: Record<string, string[]> = {
+      button: ['click', 'tick'],
+      cursor: ['tap', 'click'],
+      transition: ['whoosh', 'swipe'],
+      reveal: ['pop'],
+      notification: ['notification'],
+      typing: ['keyboard'],
+    };
+    const inferred = /(زر|متابعة|اشتراك|اضغط|انقر|ضغط)/.test(value) ? arabicHints.button
+      : /(مؤشر|ماوس|لمس|نقرة)/.test(value) ? arabicHints.cursor
+      : /(انتقال|مشهد|ينتقل|سحب|انزلاق)/.test(value) ? arabicHints.transition
+      : /(ظهور|يظهر|إظهار|بطاقة|عنصر)/.test(value) ? arabicHints.reveal
+      : /(إشعار|اشعار|تنبيه|رسالة)/.test(value) ? arabicHints.notification
+      : /(كتابة|يكتب|نص|لوحة مفاتيح)/.test(value) ? arabicHints.typing : [];
+    const words = value.split(/[\\s,،]+/).filter(Boolean);
     const matches = catalog.assets.map((asset: {id: string; file: string; category: string; tags: string[]}) => ({
       ...asset,
-      score: words.reduce((score: number, word: string) =>
+      score: (inferred.includes(asset.id) ? 10 : 0) + words.reduce((score: number, word: string) =>
         score + (asset.tags.some((tag: string) => tag.includes(word) || word.includes(tag)) ? 2 : 0), 0),
     })).filter((asset: {score: number}) => asset.score > 0)
       .sort((a: {score: number}, b: {score: number}) => b.score - a.score);
     return {content: [{type: 'text', text: JSON.stringify(matches.slice(0, 5), null, 2)}]};
-  },
-);
+  },;
 
 server.tool(
   'write_sfx_timeline',
