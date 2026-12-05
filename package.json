@@ -11,7 +11,8 @@
     "mcp": "tsx mcp/server.ts",
     "mix:sfx": "node scripts/mix-sfx.mjs",
     "sfx:cloudinary": "node scripts/upload-sfx-cloudinary.mjs",
-    "assets:validate": "node scripts/validate-visual-library.mjs"
+    "assets:validate": "node scripts/validate-visual-library.mjs",
+    "assets:test": "tsx scripts/test-visual-planner.ts"
   },
   "dependencies": {
     "@motion-canvas/2d": "3.17.2",
