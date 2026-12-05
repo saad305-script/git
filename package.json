@@ -7,7 +7,7 @@
     "start": "vite --host 0.0.0.0",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --noEmit",
     "mcp": "tsx mcp/server.ts",
     "mix:sfx": "node scripts/mix-sfx.mjs",
     "sfx:cloudinary": "node scripts/upload-sfx-cloudinary.mjs",
