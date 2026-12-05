@@ -112,7 +112,7 @@ npm start
 2. اختر Add custom connector ثم Custom / Web.
 3. الاسم: `Motion Graphics Studio`.
 4. عنوان الخادم: رابط Worker متبوعاً بـ `/mcp`.
-5. اختر مصادقة API Key / Bearer، واجعل ترويسة الطلب `Authorization` وقيمتها `Bearer YOUR_MCP_ACCESS_TOKEN` باستخدام نفس قيمة السر التي وضعتها في Cloudflare.
+5. اختر مصادقة API Key، ثم طريقة الإرسال `Authorization: Bearer`، وأدخل قيمة `MCP_ACCESS_TOKEN` فقط (من دون كتابة كلمة Bearer؛ Claude يضيفها تلقائياً).
 6. احفظ الاتصال وفعّله في المحادثة.
 
 ### الأدوات البعيدة المتاحة
