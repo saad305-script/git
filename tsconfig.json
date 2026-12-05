@@ -3,5 +3,8 @@
   "include": [
     "src",
     "vite.config.mts"
-  ]
+  ],
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
 }
