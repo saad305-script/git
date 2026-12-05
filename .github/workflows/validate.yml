@@ -47,10 +47,8 @@ jobs:
             sleep 2
           done
           test -s /tmp/studio-home.html
-          echo '--- Served HTML ---'
-          cat /tmp/studio-home.html
-          echo '--- End served HTML ---'
-          grep -qi 'motion graphics studio\|id=.app.\|id=.root.' /tmp/studio-home.html
+          grep -qi '<title>Motion Canvas</title>' /tmp/studio-home.html
+          grep -q 'virtual:editor' /tmp/studio-home.html
           curl --fail --silent --output /dev/null http://127.0.0.1:9000/sfx/click.wav
           curl --fail --silent --output /dev/null http://127.0.0.1:9000/sfx/manifest.json
 
