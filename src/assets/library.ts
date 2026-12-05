@@ -44,7 +44,7 @@ function expandQuery(query: string): string[] {
   const expanded = new Set(words);
   for (const word of words) {
     for (const [key, values] of Object.entries(AI_SYNONYMS)) {
-      if (normalize(key) === word) values.forEach((value) => expanded.add(value));
+      if (word.includes(normalize(key)) || normalize(key).includes(word)) values.forEach((value) => expanded.add(value));
     }
   }
   return [...expanded];
