@@ -32,6 +32,9 @@ jobs:
       - name: Test automatic storyboard planner
         run: npm run assets:test
 
+      - name: Validate Cloudflare MCP Worker bundle
+        run: npx --yes wrangler@latest deploy --dry-run
+
       - name: Type-check all TypeScript files
         run: npm run typecheck
 
