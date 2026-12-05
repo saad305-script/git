@@ -3,9 +3,9 @@ import {all, createRef, easeInOutCubic, easeOutBack, waitFor} from '@motion-canv
 import storyboard from '../data/visual-storyboard.json';
 import {EMPTY_STORYBOARD, type VisualStoryboard} from '../assets/storyboard';
 
-const plan = ((storyboard as VisualStoryboard).scenes?.length
+const plan = ((storyboard as unknown as VisualStoryboard).scenes?.length
   ? storyboard
-  : EMPTY_STORYBOARD) as VisualStoryboard;
+  : EMPTY_STORYBOARD) as unknown as VisualStoryboard;
 
 export default makeScene2D(function* (view) {
   view.fill('#070b16');
