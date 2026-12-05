@@ -1,17 +1,23 @@
-# MCP server
+# خادم MCP للاستوديو
 
-This is a local stdio MCP server for an MCP-compatible desktop/client environment.
+خادم محلي يعمل عبر stdio لبيئة عميل متوافقة مع MCP. لا يزال محلياً، وليس عنوان MCP سحابياً عاماً.
 
-It exposes three scoped tools:
-- `list_scenes` — list scene files.
-- `read_scene` — read a scene from `src/scenes`.
-- `write_scene` — create or replace a scene only inside `src/scenes`.
+## أدوات المشاهد
+- `list_scenes` — عرض المشاهد.
+- `read_scene` — قراءة مشهد من `src/scenes`.
+- `write_scene` — إنشاء أو تعديل ملف مشهد داخل `src/scenes` فقط.
 
-## Start
+## أدوات المؤثرات الصوتية
+- `list_sfx` — عرض مكتبة المؤثرات وتصنيفاتها.
+- `search_sfx` — البحث عن صوت يناسب حركة مرئية مثل ضغط زر أو ظهور بطاقة أو انتقال.
+- `write_sfx_timeline` — حفظ أحداث المؤثرات مع توقيتها بالثواني ومستوى الصوت في `sfx-timeline.json`.
 
+## التشغيل
 ```bash
 npm install
 npm run mcp
 ```
 
-The server is local stdio, not a hosted remote MCP endpoint. To connect a cloud Claude session, a separately hosted remote MCP transport and an authorized deployment are still required.
+## حدود مهمة
+- هذا الخادم يستخدم stdio محلياً؛ لم يتم نشره كخادم MCP بعيد يمكن لـ Claude Web الاتصال به.
+- أدوات اختيار المؤثرات تساعد الوكيل في تخطيط الأحداث، لكن دمجها في MP4 يتم عبر مسار المزج الموثق في `docs/SFX_RENDER_MIXING.md`.
