@@ -1,47 +1,55 @@
-# Motion Graphics Studio
+# استوديو موشن جرافيكس
 
-A cloud-friendly Motion Canvas project for building polished 2D motion graphics.
+مشروع Motion Canvas مفتوح المصدر لتصميم موشن جرافيكس ثنائي الأبعاد، مع معاينة مباشرة وتصدير فيديو MP4 عبر FFmpeg.
 
-## What's included
+## تشغيله في بيئة سحابية من الجوال
 
-- Motion Canvas editor and live preview.
-- Official FFmpeg exporter for MP4 output.
-- A starter intro animation in `src/scenes/intro.tsx`.
-- GitHub Actions validation on every push and pull request.
-- A small MCP server scaffold for project inspection and render-job preparation.
-
-## Run the editor
-
-Requires Node.js 20 or newer.
+1. افتح المستودع: https://github.com/saad305-script/git
+2. من زر **Code** اختر **Codespaces** ثم **Create codespace on main**.
+3. بعد فتح بيئة العمل، افتح Terminal واكتب:
 
 ```bash
-npm install
 npm start
 ```
 
-Open http://localhost:9000 in a browser. The editor preview updates when scene files change.
+4. افتح المنفذ **9000** من تبويب Ports، ثم افتح رابط المنفذ في المتصفح.
 
-## Export an MP4
+قد تختلف حصص Codespaces المجانية حسب حساب GitHub؛ لا تبدأ أي استخدام مدفوع إذا ظهرت لك مطالبة بالدفع.
 
-1. Open the editor's Video Settings panel.
-2. Choose the **Video (FFmpeg)** exporter.
-3. Set the output resolution and frame rate.
-4. Press **RENDER** and wait for the MP4 export to finish.
+## تصدير MP4
 
-The official exporter installs the FFmpeg integration with the project; see the Motion Canvas video-export guide:
-https://motioncanvas.io/docs/rendering/video/
+داخل محرر Motion Canvas:
+1. افتح إعدادات الفيديو.
+2. اختر **Video (FFmpeg)** كمصدّر.
+3. حدّد الأبعاد ومعدل الإطارات.
+4. اضغط **RENDER** وانتظر اكتمال التصدير.
 
-## Cloud status
+حزمة FFmpeg الرسمية مضافة إلى المشروع، ولا تحتاج إلى مفتاح API لتشغيل المحرر أو التصدير.
 
-GitHub Actions currently runs dependency installation and a production build as a safety check. It does **not** yet claim to render an MP4 automatically. Automated headless rendering is a separate next step because Motion Canvas starts exports through its browser editor/exporter workflow.
+## الموجود حالياً
 
-## Project structure
+- محرر Motion Canvas ومعاينة مباشرة.
+- تكامل مصدّر FFmpeg الرسمي.
+- مشهد تجريبي في `src/scenes/intro.tsx`.
+- إعداد Dev Container لتجهيز بيئة Codespaces.
+- GitHub Actions لفحص بناء المشروع وحفظ ملفات البناء كـ artifact.
+- خادم MCP محلي محدود لإدارة مشاهد المشروع.
 
-- `src/project.ts` — Motion Canvas project entry.
-- `src/scenes/` — animation scenes.
-- `mcp/server.ts` — local MCP tools for project inspection.
-- `.github/workflows/validate.yml` — cloud validation workflow.
+## حدود مهمة بوضوح
 
-## No API key required for the starter
+- هذا المستودع يجهّز بيئة العمل السحابية عبر Codespaces؛ ليس رابط تطبيق مستضافاً دائماً ومتاحاً للجميع.
+- سير عمل GitHub Actions الحالي يفحص البناء فقط، ولا يدّعي أنه يصيّر MP4 تلقائياً.
+- خادم MCP الموجود في `mcp/` يعمل عبر stdio محلياً. لم يتم نشره كخادم MCP بعيد يمكن لـ Claude Web الاتصال به.
+- لم نتحقق بعد من نجاح أول تشغيل أو تصدير MP4؛ يلزم تشغيل البيئة واختبارها.
 
-The animation editor and FFmpeg exporter work without an AI API key. AI-driven script generation can be connected later through an MCP client that supports this server.
+## بنية المشروع
+
+- `src/project.ts` — مدخل مشروع Motion Canvas.
+- `src/scenes/` — ملفات المشاهد والأنيميشن.
+- `mcp/server.ts` — أدوات MCP محلية لقراءة وكتابة ملفات المشاهد.
+- `.devcontainer/` — إعداد البيئة السحابية.
+- `.github/workflows/` — فحص البناء عبر GitHub Actions.
+
+للتوثيق الرسمي:
+- https://motioncanvas.io/docs/quickstart/
+- https://motioncanvas.io/docs/rendering/video/
