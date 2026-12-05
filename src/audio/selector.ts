@@ -1,12 +1,6 @@
-import { findSfx, SFX_CATALOG, type SfxCue } from './catalog';
+import {findSfx, SFX_CATALOG, type SfxCue} from './catalog';
 
 const ACTION_HINTS: Record<string, string[]> = {
-  button_press: ['click', 'tick'],
-  cursor_tap: ['tap', 'click'],
-  scene_transition: ['whoosh', 'swipe'],
-  element_appear: ['pop'],
-  notification_appear: ['notification'],
-  text_typing: ['keyboard'],
   button_press: ['click', 'tick'],
   cursor_tap: ['tap', 'click'],
   scene_transition: ['whoosh', 'swipe'],
@@ -24,7 +18,6 @@ export type PlannedSfx = {
   volume?: number;
 };
 
-/** Deterministic starter selector. An AI planner can provide action/preferredCueId; this function resolves it to a real library asset. */
 function inferAction(action: string): string {
   const value = action.toLowerCase();
   if (/(زر|متابعة|اشتراك|اضغط|انقر|ضغط)/.test(value)) return 'button_press';
@@ -36,12 +29,14 @@ function inferAction(action: string): string {
   return action;
 }
 
+/** Resolves an Arabic or English action into a matching library sound. */
 export function chooseSfx(event: PlannedSfx): SfxCue | undefined {
   if (event.enabled === false) return undefined;
   if (event.preferredCueId) {
     return SFX_CATALOG.find((cue) => cue.id === event.preferredCueId);
   }
-  const action = inferAction(event.action);\n  const hints = ACTION_HINTS[action] ?? [];
+  const action = inferAction(event.action);
+  const hints = ACTION_HINTS[action] ?? [];
   for (const hint of hints) {
     const match = SFX_CATALOG.find((cue) => cue.id === hint);
     if (match) return match;
