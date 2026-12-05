@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Validate ready visual asset library
+        run: npm run assets:validate
+
       - name: Type-check all TypeScript files
         run: npm run typecheck
 
